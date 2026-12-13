@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstring>
 #include <map>
 #include <cstdlib>
 #include <ctime>
@@ -977,22 +978,36 @@ std::vector<Video> sourcesFromScript(const std::string& data, const http::Header
     std::string script = contains(data, "eval(function") ? unpacker::unpackAndCombine(data) : data;
     if (script.empty()) return {};
     script = replaceAll(script, "\\", "");
-    auto afterKey = [](const std::string& s) {
-        std::string t = substringAfter(s, ":");
-        t = substringBefore(substringAfter(t, "\""), "\"");
-        t = substringBefore(substringAfter(t, "'"), "'");
-        return t;
-    };
-    std::string part = substringAfter(substringAfter(script, "sources:"), ".src(");
-    part = substringBefore(substringAfter(substringBefore(part, ")"), "["), "]");
     std::vector<Video> out;
-    auto items = splitStr(part, "{");
-    for (size_t i = 1; i < items.size(); i++) {
-        std::string q = trim(afterKey(after(items[i], "label", "")));
-        if (q.empty()) q = def;
-        std::string u = trim(afterKey(substringAfter(substringAfter(items[i], "file"), "src")));
-        if (!startsWith(u, "http")) continue;
-        out.push_back(makeVideo(u, q, headers));
+    // Playerjs/JWPlayer variants used by the site expose file/src and label/type in
+    // object literals. Walk small object snippets instead of applying regex to JS.
+    size_t pos = 0;
+    while ((pos = script.find('{', pos)) != std::string::npos) {
+        size_t end = script.find('}', pos + 1);
+        if (end == std::string::npos || end - pos > 2048) { ++pos; continue; }
+        std::string obj = script.substr(pos, end - pos + 1);
+        auto value = [&](std::initializer_list<const char*> keys) {
+            for (const char* key : keys) {
+                size_t k = obj.find(key);
+                if (k == std::string::npos) continue;
+                size_t colon = obj.find(':', k + std::strlen(key));
+                if (colon == std::string::npos) continue;
+                size_t q = obj.find_first_of("\"'", colon + 1);
+                if (q == std::string::npos) continue;
+                size_t e = obj.find(obj[q], q + 1);
+                if (e != std::string::npos) return trim(obj.substr(q + 1, e - q - 1));
+            }
+            return std::string();
+        };
+        std::string u = value({"file", "src"});
+        if (startsWith(u, "http") || startsWith(u, "//")) {
+            if (startsWith(u, "//")) u = "https:" + u;
+            std::string q = value({"label", "quality", "type"});
+            if (q.empty()) q = def;
+            if (std::find_if(out.begin(), out.end(), [&](const Video& v) { return v.url == u; }) == out.end())
+                out.push_back(makeVideo(u, q, headers));
+        }
+        pos = end + 1;
     }
     return out;
 }
@@ -1061,9 +1076,10 @@ class AnimesDigital : public PtBase {
     Details details(const std::string& url) override {
         auto d = realDoc(doc(abs(url)));
         Details out;
-        html::Node poster = d->selectFirst("div.poster > img");
+        html::Node poster = d->selectFirst("div.poster > img, .anime-poster img, meta[property=og:image]");
         out.thumbnail = poster.attr("data-lazy-src");
         if (out.thumbnail.empty()) out.thumbnail = poster.attr("src");
+        if (out.thumbnail.empty()) out.thumbnail = poster.attr("content");
         std::string st = d->selectFirst("div.clw > div.playon").text();
         out.status = st == "Em Lançamento" ? "In corso" : st == "Completo" ? "Completato" : "";
         html::Node dados = d->selectFirst("div.crw > div.dados");
@@ -1071,8 +1087,11 @@ class AnimesDigital : public PtBase {
         if (author.empty()) author = info(dados, "Diretor");
         out.author = joinStr({author, info(dados, "Estúdio")});
         out.title = dados.selectFirst("h1").text();
+        if (out.title.empty()) out.title = d->selectFirst("meta[property=og:title]").attr("content");
+        if (out.title.empty()) out.title = d->selectFirst("h1").text();
         out.genre = joinText(dados.select("div.genre a"));
         out.description = dados.selectFirst("div.sinopse").text();
+        if (out.description.empty()) out.description = d->selectFirst("meta[name=description]").attr("content");
 
         auto parseEps = [&](const html::Document& doc) {
             for (auto& a : doc.select("div.item_ep > a")) {
@@ -1104,12 +1123,15 @@ class AnimesDigital : public PtBase {
 
     std::vector<Video> videos(const std::string& url) override {
         auto d = doc(abs(url));
-        html::Node player = d->selectFirst("div#player");
         std::vector<Video> out;
-        for (auto& tab : player.select("div.tab-video")) {
+        html::Node player = d->selectFirst("div#player, #player, .player-container, .video-player, .player");
+        if (!player) player = d->root();
+        for (auto& tab : player.select("div.tab-video, .tab-pane, [data-embed], [data-src], .player-tab")) {
             auto v = fromContainer(tab, *d, 0);
             out.insert(out.end(), v.begin(), v.end());
         }
+        auto direct = fromContainer(player, *d, 0);
+        out.insert(out.end(), direct.begin(), direct.end());
         sortVideos(out, "720p", false);
         return nonEmpty(out);
     }
@@ -1138,6 +1160,8 @@ class AnimesDigital : public PtBase {
         an.thumbnail = img.attr("data-lazy-src");
         if (an.thumbnail.empty()) an.thumbnail = img.attr("src");
         an.title = a.selectFirst("span.title_anime").text();
+        if (an.title.empty()) an.title = img.attr("alt");
+        if (an.title.empty()) an.title = a.attr("title");
         return an;
     }
 
@@ -1175,18 +1199,24 @@ class AnimesDigital : public PtBase {
         for (auto& iframe : root.select("iframe")) {
             try {
                 std::string u = d.absUrl(iframe, "data-lazy-src");
+                if (u.empty()) u = d.absUrl(iframe, "data-src");
                 if (u.empty()) u = d.absUrl(iframe, "src");
                 if (u.empty()) continue;
                 if (contains(u, "blogger.com")) {
-                    auto v = blogger(u, siteHeaders());
+                    auto v = blogger(u, {{"Referer", d.url()}});
                     out.insert(out.end(), v.begin(), v.end());
                 } else if (depth < 2) {
-                    auto inner = doc(u);
+                    auto inner = doc(u, {{"Referer", d.url()}});
                     auto v = fromContainer(inner->root(), *inner, depth + 1);
                     out.insert(out.end(), v.begin(), v.end());
                 }
             } catch (const std::exception&) {
             }
+        }
+        for (auto& source : root.select("video source[src], source[src], video[src]")) {
+            std::string u = d.absUrl(source, "src");
+            if (!u.empty() && (contains(u, ".mp4") || contains(u, ".m3u8")))
+                out.push_back(makeVideo(u, source.attr("label").empty() ? "Animes Digital" : source.attr("label"), {{"Referer", d.url()}}));
         }
         for (auto& s : root.select("script")) {
             std::string data = s.data();
@@ -1195,7 +1225,7 @@ class AnimesDigital : public PtBase {
                 !contains(data, "sources:"))
                 continue;
             try {
-                auto v = sourcesFromScript(data, siteHeaders(), "Animes Digital");
+                auto v = sourcesFromScript(data, {{"Referer", d.url()}}, "Animes Digital");
                 out.insert(out.end(), v.begin(), v.end());
             } catch (const std::exception&) {
             }

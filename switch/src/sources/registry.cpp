@@ -18,6 +18,7 @@ static const std::set<std::string> VERIFIED = {
     "es.cineplus123",  "es.verpelistop", "pt.animesdigital", "fr.animesama", "fr.vostfree",       "de.aniworld",
     "de.animetoast",   "ar.asia2tv",     "ar.tuktukcinema", "ru.animevost",  "ru.animevost.mirror", "ru.yummyanime",
     "id.samehadaku",   "zh.xfani",       "zh.iyf",         "zh.nivod",       "zh.xiaoxintv",   "ar.ristoanime",
+    "pt.animesorion", "pt.aniture", "pt.assistiranimesonline",
 };
 
 static bool visible(const Source& s) {
@@ -69,6 +70,7 @@ static std::vector<std::shared_ptr<Source>> build() {
     add(makeArTrRuPlSources());
     add(makeAsiaOtherSources());
     add(makeDooplaySources());
+    add(makeAssistirAnimesOnlineSource());
     // id duplicati (piu' porting della stessa estensione): tiene il primo
     std::vector<std::shared_ptr<Source>> unique;
     for (auto& s : list) {

@@ -23,6 +23,7 @@ std::vector<std::shared_ptr<Source>> makeAdultSources();         // adult.cpp (1
 std::vector<std::shared_ptr<Source>> makeDooplaySources();       // dooplay.cpp (de, en, es, fr, pt)
 std::vector<std::shared_ptr<Source>> makeSpanishSources();       // lang_es.cpp (+ tema pelisplus)
 std::vector<std::shared_ptr<Source>> makePortugueseSources();    // lang_pt.cpp
+std::vector<std::shared_ptr<Source>> makeAssistirAnimesOnlineSource(); // assistiranimesonline.cpp
 std::vector<std::shared_ptr<Source>> makeFrenchGermanSources();  // lang_fr_de.cpp (+ tema datalifeengine)
 std::vector<std::shared_ptr<Source>> makeArTrRuPlSources();      // lang_ar_tr_ru_pl.cpp
 std::vector<std::shared_ptr<Source>> makeAsiaOtherSources();     // lang_asia_other.cpp (id, zh, ko, sr, uk, hi, all)

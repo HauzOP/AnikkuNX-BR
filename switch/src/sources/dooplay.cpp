@@ -994,6 +994,8 @@ enum class Site {
     SoloLatino,
     VerPelisTop,
     Hds,
+    AnimesOrion,
+    Aniture,
 };
 
 struct SiteInfo {
@@ -1066,6 +1068,8 @@ class DooPlay : public Source {
             case Site::AnimePlay:
             case Site::AnimesDrive:
             case Site::AnimesOnlineCloud: return list(b + "/anime", "article.w_item_a > a", "");
+            case Site::AnimesOrion: return list(b + "/animes/", "article.item div.poster, article.item", "");
+            case Site::Aniture: return list(b + "/animes-e-desenhos/", "article.item div.poster, article.item", "");
             case Site::AnimeQ: return list(b + "/anime", "article.w_item_a > a, article.w_item_b > a", "");
             case Site::AnimePlayer: return list(b + "/animes/", "div#archive-content article div.poster", "");
             case Site::Q1N:
@@ -1093,6 +1097,7 @@ class DooPlay : public Source {
         std::string b = baseUrl(), p = std::to_string(page);
         std::string path;
         switch (info.site) {
+            case Site::AnimesOrion: path = b + "/episodios/page/" + p + "/"; break;
             case Site::AnimePlayer: path = b + "/episodios/page/" + p; break;
             case Site::AnimesRoll: path = b + "/episodios/page/" + p; break;
             case Site::BetterAnimeIo: return list(b + "/animes/page/" + p, "div#archive-content article.item div.poster", latestNext());
@@ -1131,6 +1136,8 @@ class DooPlay : public Source {
         std::string sel = "div.result-item div.image a";
         std::string next = latestNext();
         switch (info.site) {
+            case Site::AnimesOrion:
+            case Site::Aniture: url = b + "/?s=" + q + (page > 1 ? "&paged=" + p : ""); break;
             case Site::AnimePlay:
             case Site::AnimesDrive:
             case Site::AnimesOnlineCloud:
@@ -1209,6 +1216,8 @@ class DooPlay : public Source {
             case Site::AnimesDrive:
             case Site::AnimesOnlineCloud:
             case Site::AnimeQ: out = animePlayVideos(pageUrl); break;
+            case Site::AnimesOrion:
+            case Site::Aniture: out = animePlayVideos(pageUrl); break;
             case Site::AnimePlayer: out = animePlayerVideos(pageUrl); break;
             case Site::Q1N: out = q1nVideos(pageUrl); break;
             case Site::AnimesOnlineCC: out = animesOnlineCCVideos(pageUrl); break;
@@ -2292,6 +2301,8 @@ std::vector<std::shared_ptr<Source>> makeDooplaySources() {
         {Site::SoloLatino, "es.sololatino", "SoloLatino", "https://sololatino.net", "es", false},
         {Site::VerPelisTop, "es.verpelistop", "VerPelisTop", "https://www1.verpelis.top", "es", false},
         {Site::Hds, "fr.hds", "HDS", "https://on1.hds.quest", "fr", false},
+        {Site::AnimesOrion, "pt.animesorion", "Animes Orion", "https://animesorion.cc", "pt", false},
+        {Site::Aniture, "pt.aniture", "Aniture", "https://aniture-pt.com.br", "pt", false},
     };
     std::vector<std::shared_ptr<Source>> out;
     for (auto& s : sites) out.push_back(std::make_shared<DooPlay>(s));
