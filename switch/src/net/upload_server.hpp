@@ -4,7 +4,7 @@
 #include <string>
 
 /**
- * Depuração: servidor HTTP local para enviar um novo AnikkuNX-BR.nro pelo computador
+ * Debug interno: piccolo server HTTP sulla rete locale per inviare un nuovo AnikkuNX.nro dal PC
  * (pagina web con "scegli file" + codice PIN), senza passare da GitHub.
  * Si attiva tenendo premuti L+R mentre si sceglie "Controlla aggiornamenti".
  */
@@ -27,4 +27,3 @@ Status status();
 std::string localIp();
 
 }  // namespace uploadserver
-

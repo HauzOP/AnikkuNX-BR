@@ -524,11 +524,11 @@ SettingsTab::SettingsTab() {
     fwd->setDetailText("Sphaira");
     fwd->registerClickAction([](brls::View*) {
         auto* d = new brls::Dialog(tr(
-            "Puoi avviare AnikkuNX-BR direttamente dalla schermata Home della console creando un forwarder con Sphaira:\n\n"
+            "Puoi avviare AnikkuNX direttamente dalla schermata Home della console creando un forwarder con Sphaira:\n\n"
             "1. Apri Sphaira (il menu homebrew).\n"
-            "2. Seleziona AnikkuNX-BR e premi X.\n"
+            "2. Seleziona AnikkuNX e premi X.\n"
             "3. Scegli \"Installa forwarder\" (Install Forwarder) e conferma.\n\n"
-            "L'icona di AnikkuNX-BR comparira' nella Home insieme ai giochi."));
+            "L'icona di AnikkuNX comparira' nella Home insieme ai giochi."));
         d->addButton(tr("OK"), [] {});
         d->open();
         return true;
@@ -537,7 +537,7 @@ SettingsTab::SettingsTab() {
 
     auto* ver = new brls::DetailCell();
     ver->setText(tr("Versione"));
-    ver->setDetailText("AnikkuNX-BR v" + updater::currentVersion());
+    ver->setDetailText("AnikkuNX v" + updater::currentVersion());
     box->addView(ver);
 
     auto* upd = new brls::DetailCell();
@@ -569,9 +569,10 @@ SettingsTab::SettingsTab() {
 
     auto* about = new brls::Label();
     about->setText(tr(
-        "AnikkuNX-BR e' um homebrew para Nintendo Switch focado em fontes de anime em portugues do Brasil. "
-        "Acessa os sites diretamente, sem hospedar videos.\n"
-        "Biblioteca e progresso ficam em sdmc:/switch/AnikkuNX. Segure R ao iniciar um jogo para liberar mais memoria."));
+        "App autonoma per Nintendo Switch con fonti italiane, inglesi e multilingua "
+        "(porting delle estensioni di Anikku/Aniyomi).\n"
+        "Libreria e progressi sono salvati in sdmc:/switch/AnikkuNX. Avvia l'app tenendo premuto R su un gioco "
+        "per avere piu' memoria."));
     about->setFontSize(15);
     about->setTextColor(nvgRGB(150, 150, 160));
     about->setMarginTop(24);

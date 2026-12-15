@@ -13,7 +13,7 @@ struct Release {
     std::string version;  // es. "0.3.2"
     std::string tag;      // es. "v0.3.2"
     std::string notes;    // testo della release
-    std::string nroUrl;   // link direto para AnikkuNX-BR.nro
+    std::string nroUrl;   // link diretto a AnikkuNX.nro
     long long size = 0;
 };
 
@@ -34,4 +34,3 @@ void install(const Release& r, std::function<bool(float)> progress);
 void installLocalFile(const std::string& path, long long expectedSize = 0);
 
 }  // namespace updater
-

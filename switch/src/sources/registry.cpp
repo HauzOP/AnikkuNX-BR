@@ -4,11 +4,15 @@
 
 namespace src {
 
-/** Fontes exibidas na seleção do AnikkuNX-BR. A lista inclui as quatro fontes PT-BR
- * em validação contínua; o README registra quais já tiveram reprodução confirmada.
- * Fontes antigas que falham por indisponibilidade ou bloqueio permanecem ocultas.
+/**
+ * Fonti portate ma nascoste perche' oggi non utilizzabili dalla console (verificato con sonda-fonti/testa-altre-lingue):
+ * il codice resta, basta toglierle da qui quando il sito torna raggiungibile.
  */
-static const std::set<std::string> VISIBLE_SOURCES = {
+/**
+ * Fonti delle nuove lingue verificate dal vivo (lista, dettagli e almeno un video riproducibile, settembre 2026).
+ * Le altre restano nel codice ma nascoste finche' non superano testa-altre-lingue.bat.
+ */
+static const std::set<std::string> VERIFIED = {
     "all.animexin",    "all.lmanime",    "sr.animebalkan", "es.jkanime",     "es.animeav1",       "es.latanime",
     "es.mundodonghua", "es.veranime",    "es.veranimes",   "es.beatzanime",  "es.pelisplusph",    "es.pelisplusto",
     "es.cineplus123",  "es.verpelistop", "pt.animesdigital", "fr.animesama", "fr.vostfree",       "de.aniworld",
@@ -20,7 +24,7 @@ static const std::set<std::string> VISIBLE_SOURCES = {
 static bool visible(const Source& s) {
     if (s.id().find("streamingcommunity") != std::string::npos) return false;  // non ancora provata
     if (s.lang() == "it" || s.lang() == "en") return true;
-    return VISIBLE_SOURCES.count(s.id()) > 0;
+    return VERIFIED.count(s.id()) > 0;
 }
 
 static const std::set<std::string> DISABLED = {
