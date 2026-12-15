@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>
+#include <functional>
 #include <set>
 #include <utility>
 #include "html/html.hpp"
@@ -52,22 +53,40 @@ class AssistirAnimesOnline final : public Source {
         return out;
     }
     std::vector<Video> videos(const std::string& episodeUrl) override {
-        auto d = fetch(abs(episodeUrl));
         std::vector<Video> out;
-        auto add = [&](std::string u, std::string title) {
-            if (u.empty()) return;
-            u = http::resolve(d->url(), u);
-            if (u.find(".m3u8") == std::string::npos && u.find(".mp4") == std::string::npos) return;
-            if (std::find_if(out.begin(), out.end(), [&](const Video& v) { return v.url == u; }) != out.end()) return;
-            Video v; v.url = u; v.title = title.empty() ? "Player" : title; v.referer = d->url();
+        std::set<std::string> seenPages;
+        auto add = [&](std::string u, const std::string& pageUrl, std::string title) -> bool {
+            if (u.empty()) return false;
+            u = http::resolve(pageUrl, u);
+            if (u.find(".m3u8") == std::string::npos && u.find(".mp4") == std::string::npos) return false;
+            if (std::find_if(out.begin(), out.end(), [&](const Video& v) { return v.url == u; }) != out.end()) return false;
+            Video v; v.url = u; v.title = title.empty() ? "Player" : title; v.referer = pageUrl;
             out.push_back(std::move(v));
+            return true;
         };
-        for (auto& s : d->select("video source[src], source[src], video[src]")) add(s.attr("src"), s.attr("label"));
-        for (auto& f : d->select("iframe[src], iframe[data-src], iframe[data-lazy-src]")) {
-            std::string u = f.attr("data-src"); if (u.empty()) u = f.attr("data-lazy-src"); if (u.empty()) u = f.attr("src");
-            // MPV can handle direct media embeds; unknown player pages are not treated as video URLs.
-            add(u, "Player");
-        }
+        std::function<void(const std::string&, const std::string&, int)> inspect;
+        inspect = [&](const std::string& pageUrl, const std::string& referer, int depth) {
+            if (depth > 2 || !seenPages.insert(pageUrl).second) return;
+            auto r = http::request("GET", pageUrl,
+                                   {{"User-Agent", http::DEFAULT_UA},
+                                    {"Accept-Language", "pt-BR,pt;q=0.9,en;q=0.7"},
+                                    {"Referer", referer.empty() ? baseUrl() + "/" : referer}});
+            if (r.status < 200 || r.status >= 300) return;
+            std::string finalUrl = r.finalUrl.empty() ? pageUrl : r.finalUrl;
+            html::Document page(r.body, finalUrl);
+            for (auto& s : page.select("video source[src], source[src], video[src], source[data-src]")) {
+                std::string u = s.attr("src"); if (u.empty()) u = s.attr("data-src");
+                add(u, finalUrl, s.attr("label"));
+            }
+            if (depth >= 2) return;
+            for (auto& f : page.select("iframe[src], iframe[data-src], iframe[data-lazy-src]")) {
+                std::string u = f.attr("data-src"); if (u.empty()) u = f.attr("data-lazy-src"); if (u.empty()) u = f.attr("src");
+                u = http::resolve(finalUrl, u);
+                if (u.find(".m3u8") != std::string::npos || u.find(".mp4") != std::string::npos) add(u, finalUrl, "Player");
+                else if (u.rfind("http", 0) == 0) inspect(u, finalUrl, depth + 1);
+            }
+        };
+        inspect(abs(episodeUrl), baseUrl() + "/", 0);
         if (out.empty()) throw http::Error("Nessun video trovato");
         return out;
     }
