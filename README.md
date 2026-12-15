@@ -1,138 +1,89 @@
-# AnikkuNX
+# AnikkuNX-BR
 
-**A standalone anime streaming app for the Nintendo Switch (homebrew), inspired by [Anikku](https://github.com/komikku-app/anikku) / [Aniyomi](https://github.com/aniyomiorg/aniyomi).**
-No PC or server needed: the console talks to the sites directly. The Aniyomi source extensions were ported from Kotlin to C++.
+**Homebrew para assistir animes no Nintendo Switch, com foco em fontes e conteúdo em português do Brasil.** O AnikkuNX-BR acessa os sites diretamente pelo console: não precisa de computador ou servidor intermediário. O projeto é inspirado no [Anikku](https://github.com/komikku-app/anikku) e no [Aniyomi](https://github.com/aniyomiorg/aniyomi), cujas extensões foram portadas de Kotlin para C++.
 
-🇮🇹 [Leggi in italiano](#italiano)
+Este fork é mantido pela comunidade e tem como objetivo oferecer uma interface em PT-BR, fontes de anime em português, busca e organização de episódios e reprodução pelo mpv no Nintendo Switch.
 
 <p align="center">
-  <img src="docs/screenshots/home.png" width="32%" alt="Continue watching">
-  <img src="docs/screenshots/episodi.png" width="32%" alt="Episode list">
-  <img src="docs/screenshots/player.png" width="32%" alt="Player">
+  <img src="docs/screenshots/home.png" width="32%" alt="Continuar assistindo no AnikkuNX-BR">
+  <img src="docs/screenshots/episodi.png" width="32%" alt="Lista de episódios no AnikkuNX-BR">
+  <img src="docs/screenshots/player.png" width="32%" alt="Reprodutor do AnikkuNX-BR">
 </p>
 
-## Features
+## Recursos
 
-- **Sources**: Italian (AnimeWorld, AnimeUnity, AnimeSaturn), English and multi-language sites. On first launch you pick
-  which ones to enable, so the app stays light. You can change the choice later in *Settings → Choose sources*.
-- **Player**: mpv with hardware decoding, HLS/MP4/DASH, external subtitles and audio tracks, resume from where you left off,
-  automatic next episode. A setting chooses whether higher or lower video qualities are tried first.
-- **Touch controls**: on-screen buttons, tap or drag the seek bar, double-tap left/right to seek, and swipe up/down
-  on the left half (system volume) or the right half (screen brightness).
-- **Offline downloads**: a download button on every episode, a visible queue (one episode at a time, pause, retry)
-  and a *Downloads* section to watch without internet. Each source video is checked before it is saved.
-- **Library and history**, saved on the SD card. At startup the app checks your library for **new episodes**
-  ("+N" badge, notification).
-- **In-app updates** from the GitHub releases, with the changelog from [CHANGELOG.md](CHANGELOG.md).
-- **Power saving**: no sleep while a video plays. When paused, the screen dims after 30 s and the console sleeps after 60 s.
-- **UI in your console language**: Italian, English, Spanish, French, German, Portuguese, Dutch, Russian, Japanese,
-  Korean and Chinese.
+- **Fontes**: fontes em português do Brasil e fontes internacionais mantidas pelo projeto de origem. Na primeira execução, escolha quais fontes ativar; a seleção pode ser alterada em *Configurações → Escolher fontes*.
+- **Reprodutor**: mpv com decodificação por hardware, suporte a MP4 e HLS/m3u8, legendas e faixas de áudio externas, retomada da reprodução e avanço automático para o próximo episódio.
+- **Controles por toque**: controles na tela, toque ou arraste na barra de reprodução, toque duplo para avançar ou voltar e gestos verticais para ajustar volume e brilho.
+- **Downloads offline**: fila de downloads e seção para assistir sem conexão, quando a fonte disponibiliza um arquivo compatível.
+- **Biblioteca e histórico**: salvos no cartão SD; o app pode avisar quando há novos episódios.
+- **Atualizações pelo app**: busca versões publicadas no GitHub.
+- **Economia de energia**: evita o modo de espera durante a reprodução.
+- **Interface traduzida**: inclui português, italiano, inglês, espanhol, francês, alemão e outros idiomas do projeto de origem.
 
-### Sources
+## Fontes em português
 
-| Language | Sources |
+Estas quatro fontes estão disponíveis na seleção do AnikkuNX-BR:
+
+| Fonte | Situação conhecida |
 |---|---|
-| Italian | AnimeWorld, AnimeUnity, AnimeSaturn |
-| English | Anichi, Anikoto, AniWave, AnimeSogo, AnimeKai, KickAssAnime, WCO sites (Wcofun, WCOStream, WcoAnimeSub, WcoAnimeDub, WcoForever, WcoTv — recent episodes only), Animenosub, AnimeKhor, LuciferDonghua, DonghuaStream |
-| Spanish | JKAnime, AnimeAV1, Latanime, MundoDonghua, VerAni.me, VerAnimes, BeatZ Anime, PelisPlus, Cineplus123, VerPelisTop |
-| Portuguese | Animes Digital |
-| French | Anime-Sama, Vostfree |
-| German | AniWorld, AnimeToast |
-| Arabic | Asia2TV, TukTukCinema, RistoAnime |
-| Russian | Animevost, YummyAnime |
-| Indonesian | Samehadaku |
-| Chinese | Xfani, Iyf, Nivod, Xiaoxintv |
-| Serbian | AnimeBalkan |
-| Multi | AnimeXin, LMAnime |
-| 18+ (hidden, opt-in) | Hstream, HentaiHaven, HentaiMama, Oppai Stream |
+| Aniture | Populares e busca funcionam. A rota de últimos lançamentos foi corrigida; a reprodução funcionou no teste informado pelo usuário. |
+| Animes Digital | A fonte aparece no app; a reprodução ainda depende de resolver o acesso ao player externo. |
+| Animes Orion | Catálogo disponível; extração do player precisa de teste no Switch após a correção. |
+| Assistir Animes Online | Catálogo disponível; o player atual depende de um iframe externo e precisa de validação. |
 
-Many more sites are ported (about 180 in total) but stay hidden until they pass the live test
-(`testa-altre-lingue.bat`): several are behind Cloudflare, closed or blocked by some ISPs.
-Sites change address often: you can set a new domain
-per source in *Settings*, no rebuild needed.
+Há outras implementações em português no código, mas elas permanecem ocultas até serem verificadas. Incluem Anime Fire, Anitube, Goyabu, Animes Online VIP, AnimeCore, Sushi Animes, Dattebayo BR, Meus Animes, Animes CX, Fun Anime TV, Donghua no Sekai, Doramogo, Animes Games, Muito Hentai, Anime Play, AnimePlayer, AnimeQ, Animes Drive, Q1N, Animes Online CC, Animes Online Cloud, Animes ROLL, BetterAnimeIo e Pi Fansubs. Algumas foram desativadas por indisponibilidade, proteção contra requisições diretas ou falta de reprodução confirmada. Elas não aparecem na seleção até passarem por validação ao vivo.
 
-## Install
+Os sites podem mudar de endereço. Quando uma fonte oferecer essa opção, altere o domínio em *Configurações* sem recompilar o AnikkuNX-BR.
 
-1. Download `AnikkuNX.nro` from the [Releases](../../releases) page.
-2. Copy it to `SD:/switch/AnikkuNX/AnikkuNX.nro`.
-3. Launch the Homebrew Menu **by holding R while starting a game** (title mode). The player needs the full memory; applet
-   mode (from the Album) doesn't have enough.
+## Instalação
 
-Requires a Switch with custom firmware (Atmosphère). Tested on Switch OLED, firmware 22.5.0.
+1. Baixe **AnikkuNX-BR.nro** na página de [Actions](https://github.com/HauzOP/AnikkuNX-BR/actions) ou nas [releases](../../releases), quando houver uma publicação.
+2. Copie o arquivo para `SD:/switch/AnikkuNX/AnikkuNX-BR.nro`.
+3. Abra o Homebrew Menu segurando **R** ao iniciar um jogo, para executar em modo de título e liberar mais memória. O modo applet, aberto pelo Álbum, pode ter memória insuficiente para reproduzir vídeos.
 
-## Controls
+O diretório de dados continua sendo `sdmc:/switch/AnikkuNX` para preservar a biblioteca e as configurações existentes.
 
-| Where | Button | Action |
+## Controles
+
+| Tela | Botão | Ação |
 |---|---|---|
-| Everywhere | A / B | Open / back |
-| Catalogue | Y | Search the source |
-| Episode list | A / X / R3 | Play / choose quality / reverse order |
-| Player | A | Pause / resume |
-| Player | ◀ ▶ / L R | −10/+10 s / −85/+85 s (skip an opening) |
-| Player | X / ZL | Cycle subtitles / audio track |
-| Player | − / + | Previous / next episode |
-| Player | B | Exit (progress is saved) |
+| Em qualquer tela | A / B | Abrir / voltar |
+| Catálogo | Y | Buscar na fonte |
+| Episódios | A / X / R3 | Reproduzir / escolher qualidade / inverter ordem |
+| Reprodutor | A | Pausar / continuar |
+| Reprodutor | ◀ ▶ / L R | Voltar ou avançar 10 s / 85 s |
+| Reprodutor | X / ZL | Alternar legendas / faixa de áudio |
+| Reprodutor | − / + | Episódio anterior / próximo |
+| Reprodutor | B | Sair e salvar o progresso |
 
-## Build
+## Compilação
 
-- **GitHub Actions**: every push builds the `.nro` (artifact *AnikkuNX-nro*). Pushing a `v*` tag publishes a release.
-- **Docker**: `docker run --rm -v "$PWD":/data devkitpro/devkita64 bash /data/switch/scripts/build_switch.sh`.
-  The output is `dist/AnikkuNX.nro`.
-- **Windows**: double-click `compila-switch.bat`. The first time it installs MSYS2 and devkitPro in `%LOCALAPPDATA%\AnikkuDev`.
+- **GitHub Actions**: cada envio para o fork executa o build do `AnikkuNX-BR.nro`. O artefato fica disponível na execução do workflow; tags `v*` publicam uma release.
+- **Docker/devkitPro**: `docker run --rm -v "$PWD":/data devkitpro/devkita64 bash /data/switch/scripts/build_switch.sh`. O arquivo gerado fica em `dist/AnikkuNX-BR.nro`.
+- **Windows**: execute `compila-switch.bat` em um ambiente configurado com devkitPro.
 
-`testa-fonti.bat` (Windows) builds `switch/tools/sourcetest.cpp`, a command-line check of every source against the live
-sites. Use it when a site changes.
+O script `testa-fonti.bat` compila `switch/tools/sourcetest.cpp`, que verifica as fontes habilitadas contra os sites. Uma compilação bem-sucedida não confirma que um site ou stream funciona no console; a validação de reprodução deve ser feita separadamente.
 
-### Project layout
+## Estrutura do projeto
 
-```
-switch/src/sources/    source ports (one file per site or per shared "theme")
-switch/src/net/        libcurl wrapper (shared cookies, CA bundle from romfs)
-switch/src/html/       HTML parser (gumbo) + Jsoup-like CSS selectors
-switch/src/util/       crypto (AES, MD5, SHA, RC4…), JS unpacker, i18n
-switch/src/app/        library, history, progress (JSON on SD)
-switch/src/activity/   borealis screens;  switch/src/view/  mpv player, covers (JPEG/PNG/WebP)
-switch/resources/lang/ UI translations
+```text
+switch/src/sources/    fontes C++ que implementam src::Source
+switch/src/net/        cliente HTTP com libcurl e cookies compartilhados
+switch/src/html/       parser HTML Gumbo e seletores CSS
+switch/src/util/       criptografia, desempacotador JavaScript e i18n
+switch/src/app/        biblioteca, histórico e progresso no cartão SD
+switch/src/activity/   telas da interface Borealis
+switch/resources/lang/ traduções da interface
 ```
 
-To add a source, implement `src::Source` in `switch/src/sources/<name>.cpp` and register it in `registry.cpp`.
-See [docs/porting.md](docs/porting.md).
+Para implementar uma fonte, crie uma classe derivada de `src::Source` em `switch/src/sources/` e registre-a em `registry.cpp`. Consulte [docs/porting.md](docs/porting.md).
 
-## Disclaimer
+## Aviso
 
-AnikkuNX doesn't host, store or distribute any content. Like Aniyomi's extensions, it only reads pages that third-party
-websites publish openly. The app isn't affiliated with those sites or with Nintendo. You're responsible for how you use
-it and for following the laws of your country.
+O AnikkuNX-BR não hospeda, armazena nem distribui vídeos. O app acessa páginas de terceiros diretamente; cada fonte depende da disponibilidade e das regras do respectivo site. O projeto não é afiliado aos sites citados nem à Nintendo. O usuário é responsável pelo uso do software e por cumprir as leis aplicáveis.
 
-## Credits and licenses
+## Licenças e créditos
 
-AnikkuNX is released under the **GNU GPL v3** (see [LICENSE](LICENSE)).
+O AnikkuNX-BR é distribuído sob a licença **GNU GPL v3** (consulte [LICENSE](LICENSE)). As extensões de origem são do projeto [Aniyomi](https://github.com/yuzono/aniyomi-extensions) (Apache-2.0). O projeto também utiliza [Borealis](https://github.com/xfangfang/borealis), Gumbo, nlohmann/json, mpv, FFmpeg, libnx/devkitPro e outros componentes de código aberto; consulte as respectivas licenças.
 
-- The sources are ports of the [Aniyomi extensions](https://github.com/yuzono/aniyomi-extensions) (Apache-2.0).
-- [borealis](https://github.com/xfangfang/borealis) (Apache-2.0), [gumbo-parser](https://github.com/google/gumbo-parser) (Apache-2.0), [nlohmann/json](https://github.com/nlohmann/json) (MIT).
-- [mpv](https://mpv.io) and [FFmpeg](https://ffmpeg.org) (LGPL/GPL), using the Switch packages from [wiliwili](https://github.com/xfangfang/wiliwili).
-- [libnx](https://github.com/switchbrew/libnx) / devkitPro, and [Material Icons](https://fonts.google.com/icons) (Apache-2.0).
-- [GNU FreeFont](https://www.gnu.org/software/freefont/) FreeSans (GPL-3.0 with font exception), used for Hindi and other characters missing from the console fonts.
-- [Noto Naskh Arabic](https://fonts.google.com/noto/specimen/Noto+Naskh+Arabic) (SIL OFL 1.1), used for Arabic text in the UI and subtitles (UI letters are joined and ordered right-to-left by `switch/src/util/arabic.cpp`).
-
----
-
-## Italiano
-
-**App autonoma per guardare anime su Nintendo Switch (homebrew), ispirata ad Anikku/Aniyomi.** Non serve nessun PC:
-la console si collega direttamente ai siti.
-
-- **Installazione**: scarica `AnikkuNX.nro` dalle [Release](../../releases) e copialo in `SD:/switch/AnikkuNX/`. Avvialo
-  dall'Homebrew Menu tenendo premuto **R** mentre apri un gioco.
-- **Fonti**: al primo avvio scegli quali attivare; si cambiano da *Impostazioni → Scegli le fonti attive*. Quelle 18+
-  restano nascoste finché non attivi «Mostra fonti per adulti». Se un sito cambia dominio, puoi scrivere quello nuovo
-  nelle Impostazioni.
-- **Player touch**:
-  - tocca lo schermo per mostrare i comandi, e tocca o trascina la barra per spostarti;
-  - doppio tocco a sinistra o a destra per −10/+10 s;
-  - scorri in verticale a sinistra per il volume di sistema, a destra per la luminosità.
-- **Novità**: all'avvio l'app controlla i nuovi episodi degli anime in Libreria (badge "+N") e gli aggiornamenti
-  dell'app su GitHub. Le note di ogni versione stanno in `CHANGELOG.md`.
-- **Standby**: durante la riproduzione la console non va in standby. In pausa la luminosità si abbassa dopo 30 s e
-  la console va in standby dopo 60 s.
-- **Compilare su Windows**: doppio clic su `compila-switch.bat`.
