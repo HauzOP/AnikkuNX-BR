@@ -1,48 +1,45 @@
-# Brief: porting Aniyomi extensions (Kotlin) to AnikkuNX (C++17, Nintendo Switch homebrew)
+# Guia: portar extensões do Aniyomi para o AnikkuNX-BR
 
-Project root: switch  (app sources in src/). Kotlin references: <clone di github.com/yuzono/aniyomi-extensions>
-(src/<lang>/<ext>/..., shared themes in lib-multisrc/<theme>/, extractor libs in lib/<name>/).
+O AnikkuNX-BR é escrito em C++17 para Nintendo Switch. O código do app fica em `switch/src/`. As extensões de referência do Aniyomi são escritas em Kotlin: `<clone de github.com/yuzono/aniyomi-extensions>/src/<idioma>/<extensão>/`, com temas compartilhados em `lib-multisrc/<tema>/` e bibliotecas de extratores em `lib/<nome>/`.
 
-## Framework you MUST build on (read these first, do NOT modify them)
-- src/sources/source.hpp   — `src::Source` interface, structs Anime/Page/Episode/Details/Video, helpers
-  (trim, replaceAll, substringAfter/Before, base64Decode (std+urlsafe), digitsOnly, parseNumber).
-  Override `lang()` ("en", "es", "all"...) and `nsfw()` (true if the extension has isNsfw = true).
-  `Video` has referer, userAgent, cookie, headers (extra HTTP headers for the player), quality (height px),
-  subtitles/audio (external tracks: {url, lang}).
-- src/sources/registry.hpp — factory declarations you must implement (see your assignment).
-- src/net/http.hpp         — libcurl wrapper: http::request(method,url,headers,body,timeout,followRedirects)
-  -> Response{status, body, finalUrl, headers(lowercase multimap), header(name)}; http::getText (throws on non-2xx);
-  urlEncode, resolve(base, rel), originOf, hostOf, pathOf, queryParam, DEFAULT_UA, http::Error (exception).
-  Cookies are shared automatically between requests (curl share + cookie engine).
-- src/html/html.hpp        — gumbo-based DOM with Jsoup-like selectors. Supported: tag, *, .class, #id, [a], [a=v],
-  [a*=v], [a^=v], [a$=v], [a~=v], :not(compound), descendant ' ' and child '>' combinators, comma lists.
-  NOT supported: :has, :contains, :containsOwn, :eq, :nth-*, :first-child, :matches, '+', '~' — filter manually in C++.
-  Node: tag(), attr(), hasAttr(), text() (normalized, like Jsoup text()), data() (raw script text), children(),
-  parent(), select(), selectFirst(). Document(html, url): select, selectFirst, absUrl(node, "href").
-  An empty/invalid Node returns "" for attr/text, so selectFirst(...).attr(...) is safe.
-- src/util/crypto.hpp      — md5, sha1, sha256, hmacSha256, aesCbcDecrypt/Encrypt (PKCS7 opt), aesEcbDecrypt, aesCtr,
-  rc4, cryptoJsDecrypt ("Salted__" base64 + passphrase), evpBytesToKey, base64Encode(urlSafe,padding), toHex, fromHex.
-- src/util/unpacker.hpp    — unpacker::detect / unpacker::unpackAndCombine (Dean Edwards p,a,c,k,e,d packer = JsUnpacker).
-- JSON: `#include <nlohmann/json.hpp>` (header at switch/library/borealis/library/include/borealis/extern/nlohmann).
-- Reference ports to imitate (style, error handling, structure): src/sources/animeworld.cpp, animeunity.cpp, animesaturn.cpp.
+## Arquivos e interfaces
 
-## Rules
-- One port = your own new .cpp file(s) in src/sources/ (namespace src). Put private helpers/extractors as `static`
-  functions or inside an anonymous namespace in YOUR file so nothing collides with other agents working in parallel.
-  Do not edit any existing file. If you think a shared change is needed, describe it in your final report instead.
-- All methods are blocking and run on worker threads. Throw http::Error with a short Italian message on failure
-  (e.g. "Nessun video trovato"). Episodes in Details must be ordered newest first (like Aniyomi's list).
-- Anime.url / Episode.url: keep whatever relative/absolute form is convenient; the same string comes back to you.
-- NEVER run std::regex on large strings (whole HTML pages/scripts): libstdc++ regex recurses and overflows the small
-  Switch thread stack. Use find/substr, html selectors, or regex only on short snippets (< 2 KB).
-- Preferences in Kotlin (quality, server, sub/dub, domain): use the defaults; sort videos so the preferred default is first.
-  When the source offers sub and dub, return both as separate videos with clear titles ("Sub - 1080p", "Dub - 720p").
-- Things impossible here (WebView, Cloudflare challenge solving, JS engines/WASM, torrents, local proxy servers):
-  skip them; mpv handles HLS (incl. AES-128) and MP4 directly given url + referer/headers.
-- Video.quality = height in px when known (e.g. 1080); title should show server and quality.
-- Give each source a stable unique id string, e.g. "en.anichi".
-- Syntax-check every file you write with:
-    B=switch/library/borealis/library/include/borealis/extern
-    g++ -std=c++17 -fsyntax-only -Iswitch/src -I$B -Iswitch/library/gumbo -I<header di curl> <file>
-  Network access to the sites is blocked in this container, so you cannot test live: be careful and faithful to the Kotlin.
-- Final report (concise): sources implemented (name, id, base URL), what was skipped/simplified and why, known risks.
+- `switch/src/sources/source.hpp`: interface `src::Source` e estruturas `Anime`, `Page`, `Episode`, `Details` e `Video`. Também contém utilitários como `trim`, `replaceAll`, `substringAfter/Before`, `base64Decode`, `digitsOnly` e `parseNumber`. Implemente `lang()` (por exemplo, `"pt"`, `"en"`, `"es"`, `"all"`) e `nsfw()` quando aplicável. `Video` aceita referer, user-agent, cookies, cabeçalhos HTTP, qualidade (altura em pixels), legendas e faixas de áudio externas.
+- `switch/src/sources/registry.hpp`: declarações das fábricas de fontes.
+- `switch/src/sources/registry.cpp`: registra as fábricas e controla quais fontes aparecem na seleção do app. Uma fonte nova deve ser validada antes de ficar visível.
+- `switch/src/net/http.hpp`: cliente HTTP baseado em libcurl. `http::request(method, url, headers, body, timeout, followRedirects)` retorna status, corpo, URL final e cabeçalhos. Também há `http::getText`, `urlEncode`, `resolve`, `originOf`, `hostOf`, `pathOf`, `queryParam`, `DEFAULT_UA` e `http::Error`. Os cookies são compartilhados entre requisições.
+- `switch/src/html/html.hpp`: parser HTML Gumbo com seletores CSS no estilo Jsoup. Há seletores de tag, `*`, `.classe`, `#id`, atributos, `:not`, descendentes, filhos e listas separadas por vírgula. Não há suporte para `:has`, `:contains`, `:eq`, `:nth-*`, `:first-child`, `:matches`, `+` ou `~`; filtre esses casos em C++.
+- `switch/src/util/crypto.hpp`: MD5, SHA, HMAC, AES, RC4, CryptoJS, Base64 e conversão hexadecimal.
+- `switch/src/util/unpacker.hpp`: identifica e desempacota scripts Dean Edwards (JsUnpacker).
+- JSON: use `#include <nlohmann/json.hpp>`; o cabeçalho está em `switch/library/borealis/library/include/borealis/extern/nlohmann`.
+- Consulte `animeworld.cpp`, `animeunity.cpp` e `animesaturn.cpp` como exemplos de organização.
+
+## Regras para uma nova fonte
+
+- Implemente cada fonte em um novo arquivo `.cpp` dentro de `switch/src/sources/`, no namespace `src`. Mantenha helpers privados como `static` ou em namespace anônimo para evitar conflitos.
+- Declare a fábrica em `registry.hpp` e registre-a em `registry.cpp`. Não a torne visível antes de testar busca, detalhes, episódios e pelo menos um vídeo reproduzível no Switch ou em ambiente equivalente.
+- Os métodos são síncronos e executam em threads de trabalho. Em caso de erro, lance `http::Error` com uma mensagem curta em português, como `"Nenhum vídeo encontrado"`.
+- Ordene os episódios do mais recente para o mais antigo, como nas extensões do Aniyomi.
+- O valor de `Anime.url` ou `Episode.url` pode ser relativo ou absoluto; o mesmo valor será devolvido posteriormente à fonte.
+- Evite `std::regex` em páginas HTML ou scripts grandes: a pilha das threads do Switch é pequena e a regex da libstdc++ pode causar estouro. Prefira `find`/`substr`, seletores HTML ou regex somente em trechos curtos (menos de 2 KB).
+- Respeite as preferências da extensão original para qualidade, servidor, áudio, legenda e domínio. Se houver opções dublada e legendada, retorne-as separadamente e com nomes claros.
+- Não tente implementar WebView, execução de JavaScript/WASM, torrent ou solução de desafios Cloudflare. O app não executa páginas web; o mpv recebe URLs de mídia e cabeçalhos para reproduzir MP4 e HLS/m3u8.
+- Preencha `Video.quality` com a altura em pixels quando conhecida (por exemplo, `1080`) e informe servidor/qualidade no título.
+- Use um identificador único e estável, como `"pt.nome-da-fonte"`.
+- Se a fonte permitir trocar de domínio, use `baseUrl()` para que o domínio configurado pelo usuário seja respeitado.
+
+## Compilação e validação
+
+Faça a verificação de sintaxe de cada arquivo C++ novo:
+
+```sh
+B=switch/library/borealis/library/include/borealis/extern
+g++ -std=c++17 -fsyntax-only -Iswitch/src -I"$B" -Iswitch/library/gumbo -I<diretorio-dos-cabecalhos-libcurl> switch/src/sources/<fonte>.cpp
+```
+
+Depois compile o `AnikkuNX-BR.nro` pelo workflow do GitHub Actions ou com `switch/scripts/build_switch.sh`. O build confirma compilação, não funcionamento do site. Verifique ao vivo as páginas de busca, catálogo, detalhes, lista de episódios e extração de vídeo. Sites podem bloquear libcurl ou o Switch; nesses casos, mantenha a fonte oculta em `registry.cpp` e registre o motivo.
+
+## Relato da alteração
+
+Informe de forma concisa o nome, ID e domínio padrão de cada fonte, o que foi validado, o que foi simplificado ou não implementado e os riscos conhecidos.
+

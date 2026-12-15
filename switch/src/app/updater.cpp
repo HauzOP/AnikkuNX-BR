@@ -24,7 +24,7 @@
 namespace updater {
 
 namespace {
-std::string nroPath = "sdmc:/switch/AnikkuNX/AnikkuNX.nro";
+std::string nroPath = "sdmc:/switch/AnikkuNX/AnikkuNX-BR.nro";
 
 std::vector<int> parts(std::string v) {
     if (!v.empty() && (v[0] == 'v' || v[0] == 'V')) v = v.substr(1);
@@ -42,7 +42,7 @@ std::string currentVersion() { return APP_VERSION; }
 bool isNewer(const std::string& a, const std::string& b) { return parts(a) > parts(b); }
 
 void setAppPath(const std::string& argv0) {
-    // hbloader passa il percorso completo, es. "sdmc:/switch/AnikkuNX/AnikkuNX.nro"
+    // hbloader passa il percorso completo, es. "sdmc:/switch/AnikkuNX/AnikkuNX-BR.nro"
     if (argv0.rfind("sdmc:/", 0) == 0 && argv0.size() > 4 && argv0.substr(argv0.size() - 4) == ".nro")
         nroPath = argv0;
 }
