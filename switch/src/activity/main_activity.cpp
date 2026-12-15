@@ -10,7 +10,7 @@
 #include "util/platform.hpp"
 
 #ifndef UPDATE_REPO
-#define UPDATE_REPO "DiGiTaLAnGeL92/AnikkuNX"
+#define UPDATE_REPO "HauzOP/AnikkuNX-BR"
 #endif
 #define UPDATE_REPO_DISPLAY UPDATE_REPO
 #include "config.hpp"
@@ -108,7 +108,7 @@ brls::View* MainActivity::createContentView() {
     tabs->addSeparator();
     tabs->addTab(tr("Impostazioni"), [] { return new SettingsTab(); });
 
-    tabs->getAppletFrameItem()->title = "Anikku NX";
+    tabs->getAppletFrameItem()->title = "AnikkuNX-BR";
     tabs->getAppletFrameItem()->iconPath = BRLS_ASSET("icon/icon_96.png");
     auto* frame = new brls::AppletFrame(tabs);
     if (platform::isAppletMode()) frame->getHeader()->addView(new AppletWarning());
@@ -580,3 +580,4 @@ SettingsTab::SettingsTab() {
 
     this->addView(scrollOf(box));
 }
+

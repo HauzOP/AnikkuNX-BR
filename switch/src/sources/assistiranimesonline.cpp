@@ -101,3 +101,4 @@ class AssistirAnimesOnline final : public Source {
 }
 std::vector<std::shared_ptr<Source>> makeAssistirAnimesOnlineSource() { return {std::make_shared<AssistirAnimesOnline>()}; }
 } // namespace src
+

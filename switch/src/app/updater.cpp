@@ -18,7 +18,7 @@
 #define APP_VERSION "0.0.0"
 #endif
 #ifndef UPDATE_REPO
-#define UPDATE_REPO "DiGiTaLAnGeL92/AnikkuNX"
+#define UPDATE_REPO "HauzOP/AnikkuNX-BR"
 #endif
 
 namespace updater {
@@ -132,3 +132,4 @@ void installLocalFile(const std::string& tmp, long long expectedSize) {
 }
 
 }  // namespace updater
+

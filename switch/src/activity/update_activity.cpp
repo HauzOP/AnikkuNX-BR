@@ -202,7 +202,7 @@ brls::View* UpdateActivity::createContentView() {
     });
     box->addView(closeBtn);
 
-    box->getAppletFrameItem()->title = "AnikkuNX";
+    box->getAppletFrameItem()->title = "AnikkuNX-BR";
     auto* frame = new brls::AppletFrame(box);
     frame->registerAction(tr("Annulla"), brls::BUTTON_B, [this](brls::View*) {
         if (mustQuit)
@@ -394,3 +394,4 @@ void DebugUploadActivity::tick() {
             });
     }
 }
+

@@ -1097,7 +1097,8 @@ class DooPlay : public Source {
         std::string b = baseUrl(), p = std::to_string(page);
         std::string path;
         switch (info.site) {
-            case Site::AnimesOrion: path = b + "/episodios/page/" + p + "/"; break;
+            case Site::AnimesOrion:
+            case Site::Aniture: path = page <= 1 ? b + "/episodios/" : b + "/episodios/page/" + p + "/"; break;
             case Site::AnimePlayer: path = b + "/episodios/page/" + p; break;
             case Site::AnimesRoll: path = b + "/episodios/page/" + p; break;
             case Site::BetterAnimeIo: return list(b + "/animes/page/" + p, "div#archive-content article.item div.poster", latestNext());
@@ -1782,7 +1783,19 @@ class DooPlay : public Source {
         each(doc->select("ul#playeroptionsul li"), out, [&](const html::Node& li) -> std::vector<Video> {
             std::string title = li.selectFirst("span.title").text();
             std::string name = title.empty() ? "Player" : ptQualityName(title);
-            std::string url = playerEmbed(*doc, li, info.site == Site::AnimePlay ? Api::Ajax : Api::V2);
+            // Alcuni DooPlay (incl. Animes Orion) servono il player gia' nel documento e
+            // marcano #playeroptionsul come no_ajax. In quel caso le API restituiscono vuoto.
+            html::Node iframe = doc->selectFirst("#source-player-" + li.attr("data-nume") + " iframe");
+            std::string url;
+            if (iframe) {
+                for (const char* attr : {"src", "data-src", "data-lazy-src", "data-litespeed-src"}) {
+                    url = trim(iframe.attr(attr));
+                    if (!url.empty() && url != "about:blank") break;
+                }
+                url = fixUrl(url, pageUrl);
+            }
+            if (!startsWith(url, "http"))
+                url = playerEmbed(*doc, li, info.site == Site::AnimePlay ? Api::Ajax : Api::V2);
             if (!startsWith(url, "http")) return {};
             if (contains(url, "blogger.com")) {
                 auto v = blogger(url, baseUrl());
@@ -2310,3 +2323,4 @@ std::vector<std::shared_ptr<Source>> makeDooplaySources() {
 }
 
 }  // namespace src
+

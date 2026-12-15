@@ -32,3 +32,4 @@ std::vector<std::shared_ptr<Source>> makeAsiaOtherSources();     // lang_asia_ot
 void setBaseUrlOverride(const std::string& id, const std::string& url);
 
 }  // namespace src
+
